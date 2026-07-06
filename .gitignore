@@ -4,3 +4,4 @@ __pycache__/
 output/
 *.pt
 synthetic.mp4
+test_footage/

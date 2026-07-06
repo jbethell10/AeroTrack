@@ -66,6 +66,17 @@ Outputs: `output/annotated.mp4` (boxes, IDs, trails, forecasts), `output/heatmap
 
 `--detector synthetic` is a simple blob detector for the fixture's shapes; everything downstream (tracking, prediction, plots) is identical to a real run.
 
+## Real-footage smoke test
+
+The YOLO path has been validated end-to-end on a real (non-drone) phone clip kept locally in `test_footage/` (gitignored — a temporary stand-in used purely to exercise the detection→tracking→prediction path, **not** final submission footage):
+
+```bash
+python main.py --input test_footage/IMG_5212.MOV --output output/real_test/tracked.mp4 \
+    --plots-dir output/real_test
+```
+
+Result: 595 frames at ~27 fps on CPU (yolov8n), 9 confirmed tracks, sensible boxes/IDs/trails/forecasts and coherent trajectory plots. Ground-level handheld footage violates the stationary-camera assumption, so image-plane trajectories partly reflect camera motion — fine for a code-path check; swap in real drone footage for meaningful results.
+
 ## Running on real drone footage
 
 1. Record video from a hover or slow, high-altitude pass (the tracker assumes the camera is roughly stationary per short window; a gimbal-stabilized hover is ideal).
