@@ -33,8 +33,11 @@ Tracker (src/tracker.py) ──── SORT-style association loop:
    │                          1. each track's Kalman filter (src/kalman.py,
    │                             state [cx, cy, vx, vy, w, h]) predicts its box
    │                          2. Hungarian matching, IoU cost, gated at 0.3
-   │                          3. matched → KF update; unmatched det → new track;
-   │                             unseen for 15 frames → retired
+   │                          3. unmatched det → appearance re-ID against
+   │                             recently-lost tracks (src/appearance.py)
+   │                             before spawning a new ID
+   │                          4. matched → KF update; unseen for 15 frames →
+   │                             lost pool (revivable ~50 frames) → retired
    ▼
 Predictor (src/predictor.py) ─ constant-velocity forecast, N frames ahead
    │
@@ -44,6 +47,16 @@ Predictor (src/predictor.py) ─ constant-velocity forecast, N frames ahead
    └──▶ Homography (src/homography.py) ─ optional DLT projection of every
                                          trajectory onto the ground plane
 ```
+
+## Re-identification
+
+Base SORT is IoU-only: the moment a subject's predicted box stops overlapping its next detection (fast camera pan, brief occlusion, a missed detection frame), the track ages out and the subject comes back as a *new* ID. AeroTrack closes that gap with a hand-rolled appearance cue — the same insight as DeepSORT, without the pretrained embedding network:
+
+- Each track keeps a running **HSV color histogram** (Hue×Saturation, 16×16 bins) of its detection crops, updated by exponential moving average so one blurry crop can't corrupt it (`src/appearance.py`).
+- Tracks that age out of the live set move to a **lost pool** for ~50 frames instead of being discarded.
+- Any detection unmatched by IoU is compared against the lost pool (histogram correlation, gated at 0.65, plus a loose spatial gate of half the frame diagonal). A match **revives the old track under its original ID**, snapping its Kalman filter to the new detection.
+
+Known limits, stated plainly: a color histogram is not a learned embedding — two similarly-dressed subjects can still be confused, and a drastic lighting change between loss and re-detection defeats it. It is, however, fully explainable and keeps the tracker dependency-free.
 
 ## Setup
 
@@ -107,5 +120,5 @@ This adds `output/trajectories_birdseye.png`: every trajectory in metric ground 
 ## Honest limitations
 
 - The forecaster is constant-velocity: excellent for the few-second horizons it targets, blind to intent (it will not predict a turn). A learned predictor (e.g. Social-LSTM, as benchmarked on the Stanford Drone Dataset) is the natural next step and slots in behind `predict_path()`.
-- IoU-only association can swap IDs when two objects overlap heavily; appearance features would fix this at the cost of the from-scratch clarity.
+- The re-ID descriptor is a color histogram, not a learned embedding: it can still confuse two similarly-colored/dressed subjects, and it will not re-identify across a drastic lighting change. Two objects overlapping heavily can also still swap IDs within Stage A.
 - The homography assumes a flat ground plane and stationary camera.

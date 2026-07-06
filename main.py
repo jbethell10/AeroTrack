@@ -88,7 +88,7 @@ def main() -> int:
         frame_idx += 1
 
         detections = detector.detect(frame)
-        tracks = tracker.update(detections)
+        tracks = tracker.update(detections, frame)
         predictions = {t.id: predict_path(t, args.predict_frames) for t in tracks}
 
         writer.write(draw_tracks(frame, tracks, predictions))
