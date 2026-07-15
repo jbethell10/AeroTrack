@@ -1,10 +1,24 @@
 # AeroTrack
 
+![Python](https://img.shields.io/badge/python-3.11-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Tracker](https://img.shields.io/badge/tracker-built%20from%20scratch-orange)
+
 **Aerial multi-object tracking and short-horizon trajectory forecasting for drone video — with the tracker built from scratch.**
 
 Drone video goes in; out comes an annotated video where every pedestrian, cyclist, and vehicle carries a persistent ID, a fading trail of where it has been, and a dotted forecast of where it is headed — plus a bird's-eye projection of every trajectory onto the ground plane and a heatmap of where movement concentrates.
 
 This is the problem domain of the [Stanford Drone Dataset](https://cvgl.stanford.edu/projects/uav_data/): aerial campus footage of people, bikes, and cars, used for multi-object tracking and trajectory prediction research. AeroTrack is a compact, working implementation of that whole loop.
+
+## Screenshots
+
+| Tracked frame (boxes, IDs, trails) | Trajectory plot (real footage) | Position heatmap (real footage) |
+|---|---|---|
+| ![Annotated frame with tracked boxes and IDs](docs/images/frame120.png) | ![Per-track trajectory plot from real footage](docs/images/trajectories_real.png) | ![Position density heatmap from real footage](docs/images/heatmap_real.png) |
+
+A per-track thumbnail crop pulled from the re-ID pipeline:
+
+<img src="docs/images/track_thumbnail.jpg" alt="Cropped thumbnail of a single tracked subject" width="240">
 
 ## Why this project
 
